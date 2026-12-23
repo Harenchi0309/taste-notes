@@ -72,6 +72,52 @@ footer{border-top:1px solid;border-bottom:0}
  nav{gap:11px}nav button{padding:6px 9px}strong{font-size:21px}
  body{font-size:15px}aside button,aside a.pill{padding:7px 10px}
 }
+
+#why{border:0;padding:4px 0 0}
+#why summary{display:flex;align-items:center;gap:9px;width:fit-content;min-height:44px;color:var(--accent);list-style:none}
+#why summary::-webkit-details-marker{display:none}
+#why summary::before{content:"＋"}
+#why[open] summary::before{content:"−"}
+#why p{line-height:1.95;margin:4px 0 0}
+#tasting{border-top:1px solid;padding:26px 2%;display:grid;grid-template-columns:1fr 2.16fr;gap:5%}
+#tasting h2{font-size:28px;margin:5px 0}
+#tasting .hint{margin:8px 0 0}
+#stages{display:flex;gap:clamp(14px,3vw,42px);border-bottom:1px solid var(--rule)}
+#stages button{border-radius:0;padding:6px 0;border:0;white-space:nowrap}
+#stages span{font:italic 16px Georgia}
+#stages [aria-selected=true]{box-shadow:inset 0 -2px;color:var(--accent);font-weight:bold}
+[role=tabpanel]{margin:14px 0 0;max-width:38em;line-height:2;min-height:4em}
+@media(prefers-reduced-motion:no-preference){
+ [role=tabpanel]:not([hidden]){animation:reveal .18s ease-out}
+ @keyframes reveal{from{opacity:.15}}
+}
+@media(min-width:851px){.hero{align-items:start}}
+@media(max-width:850px){
+ #tasting{display:block;padding:22px 0}
+ #stages{margin-top:12px;gap:0}
+ #stages button{flex:1}
+ #stages span{font-size:14px}
+ [role=tabpanel]{min-height:6em}
+}
+
+#reason p{margin:0 0 .8em;line-height:1.9;max-width:32em}
+#reason p:last-child{margin-bottom:0}
+#why summary{min-width:0}
+[role=tabpanel]{line-height:1.95;max-width:34em;text-wrap:pretty}
+@media(min-width:851px){.hero:has(#why[open]) aside{position:sticky;top:30px}}
+@media(max-width:850px){#reason,[role=tabpanel]{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){#card.same svg,#card.same .liquid,#card.same .spark{animation:none}}
+
+#detailGlass{position:absolute;right:0;top:0;width:68px;pointer-events:none}
+#detailGlass svg{aspect-ratio:1;border-radius:50%;overflow:hidden}
+#detailGlass text{display:none}
+#current{display:block;line-height:30px}
+@media(max-width:850px){
+ #detailGlass{width:50px;top:-6px}
+ #current{line-height:42px}
+ #stages{margin-top:6px}
+}
+#match,#reason p,#note p,#tasting p{text-wrap:pretty}
 </style>
 </head>
 <body><main>
@@ -80,7 +126,7 @@ footer{border-top:1px solid;border-bottom:0}
 <div>
 <small>TASTE NOTES　/　我的風味手帳</small>
 <h1>Hi, I’m <i>Kuri.</i></h1>
-<p>我喜歡日本酒、葡萄酒和威士忌，也喜歡做網頁。描述一種香氣很難，我想讓人先選一個熟悉的情境，再去想像杯子裡的味道。</p>
+<p>我喜歡日本酒、葡萄酒和威士忌，也喜歡做網頁。描述一種香氣很難，我習慣從熟悉的味道聊起，像剛削好的水梨，或是冷泡茶留在嘴裡的那一點澀。</p>
 <p>在《嶼釀》，我從酒廠的故事開始。這次我和 AI 把 16 種個性寫成 16 杯調酒。你會選哪一杯？</p>
 <div id="mode" role="group" aria-label="選擇玩法"><button id="mbti">✳ 用 MBTI 選酒</button><button id="manual">依基酒與風味選</button></div>
 <div id="personal">
@@ -89,12 +135,26 @@ footer{border-top:1px solid;border-bottom:0}
 </div>
 <div id="mix" hidden><div class="row" id="bases" role="group" aria-label="基酒"><button>日本酒</button><button>葡萄酒</button><button>威士忌</button></div><label>選擇風味與配方<select id="flavor"></select></label></div>
 <div id="match" aria-live="polite"></div>
+<details id="why"><summary>為什麼是這一杯？</summary><div id="reason"></div></details>
 </div>
 <aside>
 <figure id="card"></figure>
 <div class="row"><button id="draw">✳ 隨機抽選</button><button id="save">♡ 收藏</button><a class="pill" id="download">下載圖卡 ↓</a></div>
 <div id="notice" role="status"></div>
 </aside></section>
+<section id="tasting" aria-labelledby="tasteTitle">
+<div><small>TASTING NOTES</small><h2 id="tasteTitle">品飲手記</h2>
+<p class="hint">以下依配方推想，尚未實際試調。酒款、原料與融冰量都會影響風味。</p></div>
+<div style="position:relative"><span id="detailGlass" aria-hidden="true"></span><small id="current"></small>
+<div role="tablist" id="stages" aria-label="品飲階段">
+<button role="tab" id="aroma" aria-selected="true" tabindex="0" aria-controls="smell">聞香 <span lang="en">Aroma</span></button>
+<button role="tab" id="palate" aria-selected="false" tabindex="-1" aria-controls="taste">入口 <span lang="en">Palate</span></button>
+<button role="tab" id="finish" aria-selected="false" tabindex="-1" aria-controls="after">餘韻 <span lang="en">Finish</span></button>
+</div>
+<p role="tabpanel" tabindex="0" id="smell" aria-labelledby="aroma"></p>
+<p role="tabpanel" tabindex="0" id="taste" aria-labelledby="palate" hidden></p>
+<p role="tabpanel" tabindex="0" id="after" aria-labelledby="finish" hidden></p>
+</div></section>
 <section id="note" aria-label="調製筆記"></section>
 <details id="shelf"><summary id="count">我的收藏</summary><div id="list" class="row"></div></details>
 <section class="work" id="work">
@@ -119,30 +179,30 @@ footer{border-top:1px solid;border-bottom:0}
 <script>
 const $=id=>document.getElementById(id)
 const recipes=[
-// 人格、名稱、情境、基酒組、選酒、用量、配料、最後加入、餐點、搭配構想、色彩、杯飾
-['ISTP','柚光','極簡工房｜只留柚子的酸香，讓米香有空間透出來。',0,'輕快淡雅的日本酒（爽酒）',60,'日本柚子原汁 8 mL、糖漿 5 mL','蘇打水 55 mL','鹽烤鯛魚','柚香像擠在魚肉上的一點柑橘汁，讓清淡的魚肉仍是主角。','#f3ac30','c'],
-['INFP','白桃午後','午後白日夢｜把午睡醒來的那片柔光，留在桃香裡。',0,'帶白花香的日本酒（薫酒）',60,'白桃汁 30 mL、檸檬汁 5 mL','蘇打水 35 mL','白桃鮮乳酪','用白桃呼應果香，柔軟的乳酪承接桃汁的圓潤口感。','#fa9780','p'],
-['INTP','青葉茶室','茶香實驗室｜讓兩種葉子碰面，先聞到紫蘇還是綠茶？',0,'香氣清淡的日本酒（爽酒）',60,'輕拍的青紫蘇 2 片、糖漿 5 mL','無糖冷泡綠茶 60 mL','紫蘇豆腐','紫蘇讓杯裡和盤裡有相同的香氣，豆腐的味道也不會壓過淡茶。','#a3b654','h'],
-['ENFJ','橙色海岸','長桌晚餐｜先剝一顆橙，讓一桌陌生人有個開場。',1,'果香型不甜白葡萄酒',75,'柳橙汁 35 mL','蘇打水 30 mL','橙香烤蝦','橙香銜接蝦肉的甜味，酸度讓烤蝦的油香更顯清爽。','#ed842b','c'],
-['ISFP','莓果暮色','暮色畫室｜在紅酒裡疊一層莓紅，記下傍晚的顏色。',1,'低單寧紅葡萄酒',70,'無糖蔓越莓原汁 10 mL、糖漿 10 mL','蘇打水 45 mL','香煎鴨胸','以莓果酸味平衡鴨皮的油脂，像替鴨胸加一點果醬。','#9c2545','b'],
-['ENTP','迷迭花園','反轉劇場｜開場是花草香，最後讓通寧水留一點苦。',1,'草本香明顯的不甜白葡萄酒',70,'輕拍的迷迭香 1 小枝','通寧水 60 mL','香草烤雞','迷迭香串起兩邊的草本氣息，烤雞避免焦苦，以免加深苦味。','#d0b545','h'],
-['ENTJ','金色暮光','開場致詞｜檸檬先劃出輪廓，再用薑香收尾。',2,'帶辛香的裸麥威士忌',30,'檸檬汁 10 mL','薑汁汽水 100 mL','鹽酥雞','薑香呼應胡椒，檸檬的酸味替酥炸外皮添些清爽感。','#e4962f','c'],
-['ISFJ','蘋果木屋','留一盞燈｜蘋果和香草的氣息，讓我想起廚房裡的暖光。',2,'帶香草香的波本威士忌',30,'蘋果汁 50 mL、檸檬汁 5 mL','蘇打水 55 mL','烤豬里肌','像經典的豬肉配蘋果，果汁的微甜襯出烤肉香。','#dc652f','p'],
-['INTJ','薄荷晚風','深夜書房｜薄荷先翻開第一頁，把木質香留在最後。',2,'帶木質香的調和威士忌',30,'輕拍的薄荷葉 4 片、糖漿 5 mL','無糖冷泡烏龍茶 90 mL','焙烤杏仁','選焙火烏龍呼應堅果的烘烤香，薄荷為尾韻添一點涼意。','#b57b2e','h'],
-['INFJ','雪梨信箋','窗邊讀信｜梨香淡淡的，像信末多寫的那一句。',0,'帶梨香的日本酒（薫酒）',65,'水梨汁 30 mL、萊姆汁 5 mL','蘇打水 30 mL','香煎干貝佐梨片','梨片呼應酒中的清香，煎干貝只用少量鹽調味，保留細緻甜味。','#dfc969','p'],
-['ENFP','島嶼快車','即興出走｜把鳳梨和萊姆裝進行李，下一站到海邊。',0,'帶熱帶水果香的日本酒（薫酒）',55,'鳳梨汁 35 mL、萊姆汁 5 mL','蘇打水 45 mL','鳳梨雞肉串','烤鳳梨的甜酸和果汁相呼應，雞肉用清淡鹽味即可。','#f2bb31','c'],
-['ISTJ','琥珀刻度','經典刻度｜一匙楓糖，把焙茶和熟成香串在一起。',0,'具堅果熟成香的日本酒（熟酒）',45,'楓糖漿 5 mL','無糖冷泡焙茶 65 mL','味噌烤茄子','選香味濃郁的熟酒，配合味噌焦香與烤茄子的甜味。','#b55d2a','h'],
-['ESFJ','梅子餐桌','圍桌時光｜酸甜梅香，像家常菜旁總會出現的那碟漬物。',0,'米香與鮮味飽滿的日本酒（醇酒）',60,'無酒精青梅糖漿 15 mL','蘇打水 55 mL','照燒雞肉丸','米香和鮮味襯托醬油的鹹香，青梅酸味讓收尾更輕快。','#c88638','p'],
-['ESTJ','松林晨光','清晨步道｜葡萄柚的微苦和氣泡，一前一後踩著步伐。',1,'不甜型粉紅葡萄酒',75,'粉紅葡萄柚汁 25 mL、糖漿 5 mL','蘇打水 35 mL','煙燻鮭魚沙拉','葡萄柚香襯托鮭魚的脂香，避免再加苦味突出的生菜。','#ed786e','c'],
-['ESTP','海風轉角','海岸轉彎｜一口萊姆，一陣氣泡，像迎面吹來的海風。',2,'輕泥煤風格的蘇格蘭威士忌',25,'萊姆汁 8 mL、蜂蜜水 10 mL','蘇打水 95 mL','炭烤花枝','用淡煙燻香銜接炭烤氣息。蜂蜜水以蜂蜜和溫水等重調勻後放涼。','#d5ac3d','c'],
-['ESFP','紅莓唱片','唱片派對｜紅莓與氣泡輪流跳出來，像一段切分音。',1,'不甜型粉紅氣泡葡萄酒',85,'覆盆莓糖漿 10 mL、檸檬汁 5 mL','蘇打水 25 mL','鮮莓布拉塔起司','莓果連接酸甜風味，氣泡帶來和乳脂不同的口感。','#d64160','b']
+// 人格、名稱、基酒組、選酒、用量、配料、最後加入、餐點、搭配構想、色彩、杯飾
+['ISTP','柚光',0,'輕快淡雅的日本酒（爽酒）',60,'日本柚子原汁 8 mL、糖漿 5 mL','蘇打水 55 mL','鹽烤鯛魚','柚香像擠在魚肉上的一點柑橘汁，讓清淡的魚肉仍是主角。','#f3ac30','c'],
+['INFP','白桃午後',0,'帶白花香的日本酒（薫酒）',60,'白桃汁 30 mL、檸檬汁 5 mL','蘇打水 35 mL','白桃鮮乳酪','用白桃呼應果香，柔軟的乳酪承接桃汁的圓潤口感。','#fa9780','p'],
+['INTP','青葉茶室',0,'香氣清淡的日本酒（爽酒）',60,'輕拍的青紫蘇 2 片、糖漿 5 mL','無糖冷泡綠茶 60 mL','紫蘇豆腐','紫蘇讓杯裡和盤裡有相同的香氣，豆腐的味道也不會壓過淡茶。','#a3b654','h'],
+['ENFJ','橙色海岸',1,'果香型不甜白葡萄酒',75,'柳橙汁 35 mL','蘇打水 30 mL','橙香烤蝦','橙香銜接蝦肉的甜味，酸度讓烤蝦的油香更顯清爽。','#ed842b','c'],
+['ISFP','莓果暮色',1,'低單寧紅葡萄酒',70,'無糖蔓越莓原汁 10 mL、糖漿 10 mL','蘇打水 45 mL','香煎鴨胸','以莓果酸味平衡鴨皮的油脂，像替鴨胸加一點果醬。','#9c2545','b'],
+['ENTP','迷迭花園',1,'草本香明顯的不甜白葡萄酒',70,'輕拍的迷迭香 1 小枝','通寧水 60 mL','香草烤雞','迷迭香串起兩邊的草本氣息，烤雞避免焦苦，以免加深苦味。','#d0b545','h'],
+['ENTJ','金色暮光',2,'帶辛香的裸麥威士忌',30,'檸檬汁 10 mL','薑汁汽水 100 mL','鹽酥雞','薑香呼應胡椒，檸檬的酸味替酥炸外皮添些清爽感。','#e4962f','c'],
+['ISFJ','蘋果木屋',2,'帶香草香的波本威士忌',30,'蘋果汁 50 mL、檸檬汁 5 mL','蘇打水 55 mL','烤豬里肌','像經典的豬肉配蘋果，果汁的微甜襯出烤肉香。','#dc652f','p'],
+['INTJ','薄荷晚風',2,'帶木質香的調和威士忌',30,'輕拍的薄荷葉 4 片、糖漿 5 mL','無糖冷泡烏龍茶 90 mL','焙烤杏仁','選焙火烏龍呼應堅果的烘烤香，薄荷為尾韻添一點涼意。','#b57b2e','h'],
+['INFJ','雪梨信箋',0,'帶梨香的日本酒（薫酒）',65,'水梨汁 30 mL、萊姆汁 5 mL','蘇打水 30 mL','香煎干貝佐梨片','梨片呼應酒中的清香，煎干貝只用少量鹽調味，保留細緻甜味。','#dfc969','p'],
+['ENFP','島嶼快車',0,'帶熱帶水果香的日本酒（薫酒）',55,'鳳梨汁 35 mL、萊姆汁 5 mL','蘇打水 45 mL','鳳梨雞肉串','烤鳳梨的甜酸和果汁相呼應，雞肉用清淡鹽味即可。','#f2bb31','c'],
+['ISTJ','琥珀刻度',0,'具堅果熟成香的日本酒（熟酒）',45,'楓糖漿 5 mL','無糖冷泡焙茶 65 mL','味噌烤茄子','選香味濃郁的熟酒，配合味噌焦香與烤茄子的甜味。','#b55d2a','h'],
+['ESFJ','梅子餐桌',0,'米香與鮮味飽滿的日本酒（醇酒）',60,'無酒精青梅糖漿 15 mL','蘇打水 55 mL','照燒雞肉丸','米香和鮮味襯托醬油的鹹香，青梅酸味讓收尾更輕快。','#c88638','p'],
+['ESTJ','松林晨光',1,'不甜型粉紅葡萄酒',75,'粉紅葡萄柚汁 25 mL、糖漿 5 mL','蘇打水 35 mL','煙燻鮭魚沙拉','葡萄柚香襯托鮭魚的脂香，避免再加苦味突出的生菜。','#ed786e','c'],
+['ESTP','海風轉角',2,'輕泥煤風格的蘇格蘭威士忌',25,'萊姆汁 8 mL、蜂蜜水 10 mL','蘇打水 95 mL','炭烤花枝','用淡煙燻香銜接炭烤氣息。蜂蜜水以蜂蜜和溫水等重調勻後放涼。','#d5ac3d','c'],
+['ESFP','紅莓唱片',1,'不甜型粉紅氣泡葡萄酒',85,'覆盆莓糖漿 10 mL、檸檬汁 5 mL','蘇打水 25 mL','鮮莓布拉塔起司','莓果連接酸甜風味，氣泡帶來和乳脂不同的口感。','#d64160','b']
 ]
 const bases=['日本酒','葡萄酒','威士忌']
 const groups=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP']
 const number=n=>String(n+1).padStart(2,'0')
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 function illustration(n){
- const [type,name,,base,style,ml,extra,end,food,,color,garnish]=recipes[n]
+ const [type,name,base,style,ml,extra,end,food,,color,garnish]=recipes[n]
  const ink=['#234b42','#702036','#562a21'][base]
  const paper=['#efe0ae','#f6cfbc','#c8d8bc','#f7d498','#e7b9be','#dfd7ae','#f5c09e','#ecd1af','#d7c4ad','#e2dfba','#f8ce80','#e9bd96','#efcdad','#f9c6ba','#e8d89c','#f2b1b2'][n]
  const rim=[121,126,174][base],level=rim+25
@@ -150,7 +210,7 @@ function illustration(n){
  const citrus=`<circle r="53" fill="#ffa62d" stroke="#854722" stroke-width="2"/><circle r="48" fill="#fff4cc"/>${repeat(10,i=>`<path transform="rotate(${i*36})" d="M2-5L3-44Q15-45 24-37Z" fill="${i%2?'#ffb63f':'#ee7924'}"/><path transform="rotate(${i*36})" d="M7-15L11-38" stroke="#ffe1a1" stroke-width="2"/>`)}`
  const leaf=`<path d="M0 0Q-42-35 0-74Q41-37 0 0" fill="#346449" stroke="#244836" stroke-width="2"/><path d="M0 0V-65M0-23L14-41M0-36L-12-51" stroke="#a8bc7a" fill="none" stroke-width="2"/>`
  const garnishArt={c:citrus,p:`<path d="M-58 8Q2 5 46-42C70 35-28 77-58 8" fill="#ffe5b7" stroke="#d76845" stroke-width="6"/><path d="M-44 15Q5 14 37-24" stroke="#eeaf7b" stroke-width="5" fill="none"/>`,h:`<g transform="rotate(-38)">${leaf}</g><g transform="rotate(35) scale(1.15)">${leaf}</g><g transform="rotate(92) scale(.78)">${leaf}</g>`,b:`<path d="M-25 19Q-25-45 23-54Q5-23 26 10" fill="none" stroke="#364834" stroke-width="4"/>${repeat(2,i=>`<g transform="translate(${i*46-26} ${18-i*11})"><circle r="26" fill="url(#berry)"/><ellipse cx="-10" cy="-12" rx="7" ry="4" fill="#ffe2c9"/></g>`)}`}
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 650" width="960" height="1300" role="img" aria-label="${type}・${name} 調酒配方卡">
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 650" width="960" height="1300" role="img" aria-label="${byType?type:bases[base]}・${name} 調酒配方卡">
  <defs>
  <clipPath id="cup"><path d="${shape}"/></clipPath>
  <linearGradient id="liquor" x2="0.3" y2="1"><stop stop-color="${color}"/><stop offset=".54" stop-color="${color}" stop-opacity=".84"/><stop offset="1" stop-color="${color}" stop-opacity=".56"/></linearGradient>
@@ -172,20 +232,20 @@ function illustration(n){
  <g class="liquid"><rect x="110" y="${level}" width="260" height="${380-level}" fill="url(#liquor)"/><ellipse cx="240" cy="${level}" rx="119" ry="9" fill="${color}"/></g>
  ${repeat(4,i=>`<g transform="translate(${198+i%2*78} ${level+28+Math.floor(i/2)*74}) rotate(${[19,-15,-22,12][i]})"><rect x="-34" y="-34" width="68" height="68" rx="11" stroke="white" stroke-opacity=".65" stroke-width="2" fill="white" fill-opacity=".24"/><path d="M-30 20L-27-27L28-28L16-14L-12-12Z" fill="#fff" opacity=".42"/></g>`)}
  ${end.includes('茶')?'':repeat(32,i=>`<circle cx="${161+(i*53+i*i*7)%158}" cy="${level+6+i*41%149}" r="${1+i%4}" stroke="white" stroke-width="1.2" fill="none" opacity=".7"/>`)}
- <path d="${shape}" fill="url(#shine)"/><path d="M${[166,158,146][base]} ${rim+18}l-1 1 5 77" stroke="white" stroke-width="7" stroke-linecap="round"/>
+ <path d="${shape}" class="reflection" fill="url(#shine)"/><path d="M${[166,158,146][base]} ${rim+18}l-1 1 5 77" stroke="white" stroke-width="7" stroke-linecap="round"/>
  </g>
  <path d="${shape}" stroke="${ink}" stroke-width="3.4" fill="none"/><ellipse cx="240" cy="${rim}" rx="${[89,86,110][base]}" ry="7" fill="#fff9ed" stroke="${ink}" stroke-width="2.4"/>
  <g transform="translate(${[309,310,324][base]} ${rim+2}) rotate(12)">${garnishArt[garnish]}</g>
  <rect width="480" height="418" fill="url(#grain)"/>
  <g text-anchor="middle" fill="${ink}" font-family="Georgia,serif">
- <text x="240" y="449" font-size="17" letter-spacing="3">${type}　·　${['SAKE','WINE','WHISKY'][base]}</text>
+ <text x="240" y="449" font-size="17" letter-spacing="3">${byType?type:writings[type].tag}　·　${['SAKE','WINE','WHISKY'][base]}</text>
  <text x="240" y="497" font-size="38" font-weight="bold">${name}</text>
  <text x="240" y="532" font-size="17">${style} ${ml} mL</text>
  <text x="240" y="559" font-size="17">${extra}</text><text x="240" y="586" font-size="17">加冰，加入${end}，輕攪</text>
  <path d="M40 602H440" stroke="${ink}" opacity=".45"/>
  <text x="240" y="630" font-size="16">搭配　${food}</text></g></svg>`
 }
-let index=0,saved=[]
+let index=0,saved=[],byType=true
 try{
  const data=JSON.parse(localStorage.getItem('kuri-notes'))
  if(Array.isArray(data))saved=[...new Set(data.filter(n=>Number.isInteger(n)&&recipes[n]))]
@@ -196,17 +256,20 @@ function collection(){
  if(!saved.length)$('list').textContent='點選圖卡下的愛心，把配方留在這台裝置。'
  for(const n of saved){
  const b=document.createElement('button')
- b.textContent=recipes[n][0]+' · '+recipes[n][1]
+ b.textContent=(byType?recipes[n][0]:bases[recipes[n][2]])+' · '+recipes[n][1]
  b.onclick=()=>{show(n);$('mode').scrollIntoView({block:'start'})}
  $('list').append(b)}
  $('save').textContent=saved.includes(index)?'♥ 已收藏':'♡ 收藏'
  $('save').setAttribute('aria-pressed',saved.includes(index))
 }
 function mode(personal){
+ if(byType===personal)return
+ byType=personal
  $('mix').hidden=personal
  $('personal').hidden=!personal
  $('manual').setAttribute('aria-pressed',!personal)
  $('mbti').setAttribute('aria-pressed',personal)
+ show(index,true)
 }
 $('manual').onclick=()=>mode(false)
 $('mbti').onclick=()=>mode(true)
@@ -217,23 +280,402 @@ for(const key of groups){
  $('grid').append(button)
 }
 const buttons=[...$('bases').children]
-buttons.forEach((b,i)=>b.onclick=()=>{if(recipes[index][3]!==i)show(recipes.findIndex(r=>r[3]===i))})
+buttons.forEach((b,i)=>b.onclick=()=>{if(recipes[index][2]!==i)show(recipes.findIndex(r=>r[2]===i))})
 $('flavor').onchange=()=>show(Number($('flavor').value))
-function show(n){
+const writings={
+ "ISTP": {
+  "short": "少放一樣，差別會在哪裡？這杯從八毫升柚子汁說起。",
+  "why": [
+   "如果你也習慣親手試一下，比聽人解釋更快，我想邀你在調這杯時，把糖漿留到最後。",
+   "先聞清淡的日本酒，再添日本柚子汁。只用了八毫升，柚香就有機會越過酒香。接下來才拌進一小匙糖漿，看看原本尖銳的酸變得多圓。最後加蘇打水，果汁淡了，氣泡卻又添了一點刺激。",
+   "這是我想到 ISTP 時最想分享的樂趣。動手改一個小地方，就能知道自己偏好哪一種分寸。"
+  ],
+  "profile": "柚香鮮明，帶酸、有氣泡，甜味只做陪襯。",
+  "guide": [
+   "鹽烤鯛魚上桌時，平常會先擠一點柑橘汁的人，可以留一塊魚肉，配柚光試試。日本柚子的香氣比淡雅的酒底突出，蘇打水讓口感輕一些。",
+   "原汁的酸度差異很大。即使有糖漿，這杯仍可能偏酸，喜歡溫和果甜的話，白桃午後會更接近。"
+  ],
+  "notes": [
+   "先聞一小下就好。日本柚子的香氣有點像用指甲掐開柑橘皮時噴出的油霧，比單聞果肉更鮮明。",
+   "鼻子聞到柚皮的香，嘴裡嚐到的卻主要是果汁的酸。等舌尖那陣氣泡散開，再感覺糖漿的一點甜夠不夠柔和。",
+   "闔起嘴從鼻子呼氣，柚香可能還在。兩頰慢慢生津，那是酸味留下的反應，和剛才氣泡的刺感不同。"
+  ],
+  "tag": "YUZU"
+ },
+ "INFP": {
+  "short": "白桃容易認，藏在桃香後面的那一點花香，留給你慢慢找。",
+  "why": [
+   "同樣一顆白桃，有人記得咬下去的汁水，有人先想起撕開果皮那一瞬間的香。替 INFP 選這杯，我私心偏愛後一種記憶。",
+   "所以我會先挑一款聞起來像白花的日本酒。桃汁給它柔軟的口感，檸檬只用一小匙，免得整杯喝來只剩甜。蘇打水把果汁調輕，讓第一口過後，還有機會聞見那一點很淡的花香。"
+  ],
+  "profile": "白桃的甜潤裡帶一點檸檬酸，氣泡輕柔。",
+  "guide": [
+   "喜歡白桃果肉的柔甜，又覺得純果汁太濃，可以選這杯配午後的鮮乳酪。桃汁用量是日本酒的一半，選質地清透的果汁，比濃桃泥更容易保留酒裡的花香。",
+   "這杯沒有另加糖漿，甜度仍要看桃汁本身。"
+  ],
+  "notes": [
+   "想像把鼻子湊近一顆熟桃，還沒咬下去就聞到甜。把杯子稍微移遠，再找找比桃香更淡、近似白花的氣息。",
+   "入口先感受果汁的厚薄。若用的是帶果肉的桃汁，舌面可能像覆了一層薄薄的果泥，檸檬的酸和氣泡從中透出來。",
+   "桃子的甜漸漸淡了，鼻腔裡若還留著一縷清香，和最初聞到的花香比一比。兩者也可能從頭到尾都融在一起。"
+  ],
+  "tag": "PEACH"
+ },
+ "INTP": {
+  "short": "有些味道，得多停留一會兒，才會發現彼此的差別。",
+  "why": [
+   "青紫蘇和綠茶都有葉子的清香。把它們放進同一杯，還分得出來嗎？",
+   "我替 INTP 留下這個小問題。假如你也常為了一個說不上來的味道，回頭再聞一次，這杯的趣味就在那一刻。",
+   "我選香氣較淡的日本酒，和冷泡綠茶各用六十毫升。紫蘇輕拍就能引出辛香，茶的微澀則要入口才感覺得到。一小匙糖漿稍微柔化苦味，仍留得下茶湯的個性。"
+  ],
+  "profile": "青紫蘇、冷泡綠茶，沒有氣泡，帶一點茶澀。",
+  "guide": [
+   "平常點茶習慣選無糖，想配冷豆腐或清蒸魚，我會先介紹這杯。茶和日本酒等量，喝來有茶湯的輕薄，也有一小匙糖漿帶來的微甜。",
+   "倒是青紫蘇要先問一聲。即使只放兩片，那股辛香也可能很明顯。平常會把生魚片旁的紫蘇挑開，這杯就未必合口味。"
+  ],
+  "notes": [
+   "先別晃杯。想想拿起生魚片底下那片青紫蘇時，指尖留下的辛香。移開杯子再聞一次，還有沒有冷泡茶的清香？",
+   "小口含一下。苦是舌頭嚐到的味道，澀則像喝過濃茶，舌頭輕擦上顎時有點乾、有點緊。糖漿能讓苦味柔和些，澀感仍可能在。",
+   "嚥下後從鼻子輕輕呼氣。剛才的紫蘇香可能又回來了，嘴裡則留著茶的薄澀。這兩種感覺，哪一個陪你久一點？"
+  ],
+  "tag": "GREEN TEA"
+ },
+ "ENFJ": {
+  "short": "從人人認得的柳橙香開始，再多認識一點白葡萄酒。",
+  "why": [
+   "一起點餐時，有人會先問桌上誰怕酸、誰不愛甜。想到 ENFJ，我也會從大家容易談起的味道開始。",
+   "一杯現榨柳橙汁就很適合。有人愛它的甜，有人偏偏喜歡接近果皮的微苦。配上果香明顯的不甜白葡萄酒，果汁負責添甜，酒本身的酸度還有機會被嚐到。最後添些蘇打水，讓口感輕一點。",
+   "同桌的人最先認出哪一種水果？答案未必相同。"
+  ],
+  "profile": "柳橙汁的甜酸配上不甜白葡萄酒，清爽中仍有果汁感。",
+  "guide": [
+   "早午餐有烤蝦或鮮蔬沙拉時，這杯的橙香很容易跟盤裡的食物搭上。基酒用了七十五毫升，比果汁多一倍有餘，仍喝得到白葡萄酒的酸。",
+   "氣泡來自另外加入的蘇打水，選一般無氣泡白葡萄酒就可以。"
+  ],
+  "notes": [
+   "剛剝開柳橙時，皮香鮮明，掰開果瓣後則多了汁水的甜香。靠近杯緣，看看這杯聞起來比較像哪一刻。",
+   "先讓柳橙汁的甜在嘴裡散開。氣泡消退後，還有一股使兩頰生津的酸，來自柳橙和白葡萄酒兩邊。",
+   "吃完最後一瓣柳橙，常有一點果膜的微苦留下。這杯若也有類似感覺，留意它和橙香消散的先後。"
+  ],
+  "tag": "ORANGE"
+ },
+ "ISFP": {
+  "short": "兩種很接近的紅，嚐起來卻相隔很遠。",
+  "why": [
+   "我會想先把紅酒和蔓越莓汁並排放在光下。顏色有多像，入口的反差就有多有趣。假如你也常被這種細節吸引，或許能明白我為什麼把莓果暮色留給 ISFP。",
+   "無糖蔓越莓原汁很酸，也可能帶澀。我刻意挑單寧較少的紅酒，免得兩邊的乾澀疊得太厚。原汁和糖漿各十毫升，讓酸甜有個照應，再用蘇打水把酒液調得輕盈些。"
+  ],
+  "profile": "莓果偏酸，帶氣泡，口中會留下一點乾澀。",
+  "guide": [
+   "想搭香煎鴨胸，又想避開濃厚紅酒，可以把這杯當作盤邊的一匙酸莓果醬。蔓越莓的酸能替鴨皮的油香換個口感。",
+   "低單寧仍有單寧。若連濃茶留下的乾澀都不喜歡，這杯要多考慮一下。"
+  ],
+  "notes": [
+   "找一找紅酒本來的果香，再想想無糖蔓越莓原汁的氣味。少了果醬熬煮後的甜香，聞起來可能更接近新鮮果皮。",
+   "蔓越莓的酸會讓嘴裡有口水，酒與果皮帶來的澀卻可能讓牙齦有點緊。兩種看似相反的感覺，可以同時出現。",
+   "糖漿的甜淡了之後，用舌尖輕碰上排牙齦。若還有些摩擦感，那是剛才的澀。呼氣時回來的，才是莓果香。"
+  ],
+  "tag": "CRANBERRY"
+ },
+ "ENTP": {
+  "short": "先讓香氣給你一個猜想，再看尾韻會不會讓你改口。",
+  "why": [
+   "光聞杯口，我大概會猜這是一杯清爽的香草白酒。答案得等通寧水的苦味出來才完整。",
+   "把那個願意推翻第一印象的瞬間，留給選了 ENTP 的你。迷迭香輕拍一下，讓不甜白葡萄酒原有的草本氣息更鮮明。這裡特別用通寧水，換成蘇打水雖然也有氣泡，嘴裡卻會少掉後來那一點有趣的苦。"
+  ],
+  "profile": "迷迭香很醒目，通寧水的微苦會留到後面。",
+  "guide": [
+   "平常喜歡通寧水帶點苦的收尾，這杯很適合配香草烤雞。白葡萄酒選帶青草氣息的款式，讓迷迭香和酒裡的香氣接得起來。",
+   "通寧水的甜度因品牌而異。若是因為偏愛清淡才選草本風味，記得這杯香氣其實很濃。"
+  ],
+  "notes": [
+   "輕輕聞一下即可。迷迭香有種手指擦過枝葉後留下的辛香，稍微退開，才比較容易找到白葡萄酒的青草氣息。",
+   "先嚐到的是酒的酸，還是通寧水的甜？氣泡在舌面破開後，淡淡的苦味才比較容易分辨。",
+   "回想咬到柑橘白膜時留在口中的微苦。通寧水也有類似的收尾，和鼻子裡的迷迭香是兩件事。"
+  ],
+  "tag": "ROSEMARY"
+ },
+ "ENTJ": {
+  "short": "檸檬先讓人注意，真正收尾的是兩種不同的辛香。",
+  "why": [
+   "想在第一口就知道一杯酒的重點，我會推薦這杯。配方很短，檸檬給酸，薑汁汽水給甜、辣和氣泡。",
+   "替 ENTJ 做選擇時，我在意的是這麼清楚的味道裡，還能不能再嚐出一點不同。於是用了有辛香的裸麥威士忌。等薑汁汽水的刺感退了，才有機會察覺原來酒本身也帶著辛香。"
+  ],
+  "profile": "檸檬酸、薑汁汽水的甜辣，收尾微暖。",
+  "guide": [
+   "配一盤剛炸好的鹽酥雞，薑味和胡椒很搭，檸檬的酸也能讓下一口吃起來清爽些。",
+   "這杯用一百毫升薑汁汽水，品牌一換，甜度和薑的辣度都會跟著變。若你想喝的是裸麥威士忌本身的細節，汽水可能會搶走不少注意力。"
+  ],
+  "notes": [
+   "靠近杯口會先遇到新鮮檸檬和薑的氣息。像剛切過薑的砧板，那股辛香光是聞就很有存在感。",
+   "檸檬汁的酸和汽水的甜一起出現。把注意力放在舌尖，氣泡是短短的刺感，薑的辣通常會多停一會兒。",
+   "嘴裡的暖意可能來自薑，也有酒精的影響。若呼氣時還有辛香，裸麥威士忌與薑味重疊，未必能分清各占多少。"
+  ],
+  "tag": "GINGER"
+ },
+ "ISFJ": {
+  "short": "有些熟悉的香氣，換一個溫度，會讓人重新注意到它。",
+  "why": [
+   "有人記得你喜歡蘋果，也記得切好後替你淋上一點檸檬汁。這樣小小的周到，是我替 ISFJ 選這杯的起點。",
+   "我喜歡蘋果配香草的氣味，卻不想把它調得像甜點那麼濃。波本威士忌本身就能帶出近似香草的甜香，不必再添香草糖漿。蘋果汁多一些，檸檬汁只要一小匙，蘇打水把口感調輕。冰涼地聞，或許還會想起烤蘋果出爐時的香氣。"
+  ],
+  "profile": "蘋果汁的清甜、波本的香草氣息，沒有另加糖漿。",
+  "guide": [
+   "烤豬里肌常配蘋果，換成杯裡的蘋果汁也有相似的趣味。波本的香草氣息能接上肉的烤香，少量檸檬讓果汁不至於太膩。",
+   "怕甜的話，留意蘋果汁本身的甜度。無加糖的果汁也可能相當甜。"
+  ],
+  "notes": [
+   "閉上眼聞聞看，像剛削好的蘋果，還是烤過的蘋果？若想到後者，可能是波本裡的香草氣息和果香合在了一起。",
+   "蘋果汁的甜有了檸檬的酸作對照，輪廓更清楚。輕微的氣泡過後，威士忌仍可能留下一點暖意。",
+   "舌上的甜先淡下來，呼氣時卻還能聞見近似香草的甜香。杯裡沒有加香草，這是選波本時想留下的細節。"
+  ],
+  "tag": "APPLE"
+ },
+ "INTJ": {
+  "short": "先聞到薄荷，最後還留在杯裡的會是什麼？",
+  "why": [
+   "替 INTJ 想這杯時，我先決定了結尾。",
+   "我希望茶喝完後，還有一點乾木頭的香氣留在鼻腔裡，於是挑了帶木質香的調和威士忌。冷泡烏龍用到酒的三倍，讓茶韻留得久些，一小匙糖漿稍稍緩和苦味。",
+   "最後才想到薄荷。它那麼容易先被聞到，剛好可以和收尾做對照。喜歡回過頭去想一件事為什麼如此安排的人，或許也會享受這個順序。"
+  ],
+  "profile": "薄荷清涼，烏龍茶味鮮明，沒有碳酸氣泡。",
+  "guide": [
+   "喜歡冷泡烏龍，想配一小碟烤杏仁，可以從薄荷晚風開始。選焙火烏龍，茶香和堅果更合拍。換成清香型，薄荷往往更顯眼。",
+   "這杯仍有威士忌的木質香與酒感，和一般薄荷冰茶頗有差別。"
+  ],
+  "notes": [
+   "先在杯口上方聞一下。薄荷像剛折下的葉片，清涼感很近。若用焙火烏龍，稍後或許還能聞到一點茶葉烘過的香氣。",
+   "含一小口，分辨冰塊的低溫與薄荷帶來的涼。茶湯有些微收斂感，一小匙糖漿只讓苦味柔和些。",
+   "從鼻子呼氣，找找打開乾燥木盒時那種淡香。若留下的主要是茶味也很合理，這杯烏龍茶的分量比酒多得多。"
+  ],
+  "tag": "MINT"
+ },
+ "INFJ": {
+  "short": "聞起來很甜的一杯，入口後，或許比想像中更輕。",
+  "why": [
+   "我很喜歡水梨剛切開的那幾分鐘。果肉還冰冰的，香氣很淡，咬下去卻有滿滿的汁水。",
+   "如果你容易被這種起初不太顯眼、靠近了才有意思的細節吸引，或許會喜歡我為 INFJ 選的這杯。",
+   "有些日本酒在發酵時就會產生讓人聯想到梨子的香氣，即使沒加過水果。我想讓這樣的酒遇上真正的水梨汁。果汁補上果肉的甜，一小匙萊姆汁添酸，蘇打水讓口感輕一些。",
+   "最好奇的是，第一下聞到的甜，和真正嚐到的甜，相差多少？"
+  ],
+  "profile": "梨香淡雅，微酸帶氣泡，沒有另加糖漿。",
+  "guide": [
+   "喜歡水果香，又怕喝起來像濃果汁，可以考慮雪梨信箋。酒和果汁都朝著梨香走，甜度卻要看水梨的熟度和日本酒本身。",
+   "搭配香煎干貝時，我會留幾片水梨在盤邊。先嚐一片，再聞聞杯裡的梨香，有時比單看酒標更容易理解這款酒。"
+  ],
+  "notes": [
+   "想想剛從冰箱拿出來的梨，削開果皮的那一刻。杯裡的酒香和水梨汁可能已經融在一起，不必費心拆開。杯緣若有一絲柑橘清香，可能來自萊姆。",
+   "還記得剛才聞起來有多甜嗎？含一口，讓氣泡慢慢散開。萊姆的酸會改變你對梨汁甜度的印象，聞起來甜，嚐起來未必有那麼甜。",
+   "等舌尖的甜慢慢淡下來，再輕輕從鼻子呼氣。有時嘴裡只剩一點酸，梨香卻還在。這兩種感覺消失的時間，未必相同。"
+  ],
+  "tag": "PEAR"
+ },
+ "ENFP": {
+  "short": "第一口是熟悉的鳳梨，接下來，留意那一點讓味道轉了方向的酸。",
+  "why": [
+   "吃鳳梨的時候，你喜歡熟得透、咬下去會流出果汁的那一塊，還是酸得讓人微微瞇起眼睛的那一口？",
+   "替 ENFP 想這杯酒時，兩種我都捨不得放掉。熟悉的甜香很容易親近，接著又有萊姆帶來一點意外。若你也愛在熟悉的事物裡發現新鮮之處，這大概是我們會有共鳴的地方。",
+   "鳳梨的香氣很鮮明，太纖細的日本酒容易被蓋過。我會選同樣帶熱帶果香的酒，讓兩者自然融合，再用蘇打水調輕果汁的濃度。"
+  ],
+  "profile": "鳳梨果味直接，萊姆提酸，氣泡感明顯。",
+  "guide": [
+   "想讓第一口就有鮮明的水果味，我會選島嶼快車配鹽烤雞肉串。鳳梨汁用了三十五毫升，熟度一變，連那一小匙萊姆汁喝起來有多酸也會跟著變。",
+   "若這次想細細辨認日本酒的香氣，反倒可以先看看雪梨信箋。鳳梨在這杯裡很容易成為主角。"
+  ],
+  "notes": [
+   "夏天經過水果攤，有時還沒看見鳳梨，就知道攤販正在切什麼了。先聞那股熟果甜香，稍微拉開距離，再找找剛擠開萊姆的清香。",
+   "酸味和氣泡都可能讓舌尖有刺激感。氣泡像細小的刺感，很快就散了。鳳梨和萊姆的酸，則會讓嘴裡繼續生津。",
+   "氣泡淡去，最容易留下的可能還是鳳梨。酒和水果的香氣本來就接近，分不出哪一部分來自日本酒，也很自然。"
+  ],
+  "tag": "PINEAPPLE"
+ },
+ "ISTJ": {
+  "short": "五毫升的楓糖漿，夠讓熟酒和焙茶的相似之處更清楚嗎？",
+  "why": [
+   "有些人泡茶會記下茶葉幾克、水溫多少，好讓下次還能重現自己喜歡的那一壺。我把這種珍惜細節的心情，放在 ISTJ 這杯裡。",
+   "選酒時，比起熟成了幾年，我更在意能不能聞到烤堅果的香氣。那是熟酒和焙茶最合拍的地方。茶用得比酒多，讓較厚的酒體輕一些。楓糖漿量一小匙就好，添一點甜，也留住茶香。"
+  ],
+  "profile": "以冷泡焙茶為主，帶堅果熟成香與少量楓糖甜味。",
+  "guide": [
+   "如果你偏愛焙茶勝過花果茶，這杯值得配著味噌烤茄子慢慢嚐。熟成日本酒的風味差異很大，這裡要找的是堅果香，別只照年份挑。",
+   "沒有氣泡，甜味也刻意留得少。若期待像楓糖甜點那麼濃郁，這杯會偏茶一些。"
+  ],
+  "notes": [
+   "像掀開焙茶罐時飄出來的烘烤香。多聞一下，裡頭有沒有接近烤堅果、比茶葉更厚實的氣息？",
+   "讓酒液滑過舌面，感受冷茶的輕和熟酒的厚。楓糖漿只占一小匙，甜味可能剛好在茶的微苦旁邊露面。",
+   "嚥下後，茶湯的苦味漸淡，鼻腔裡也許還有烘烤香。像吃過一顆烤杏仁再抿一口焙茶，很難說是哪邊留得久。"
+  ],
+  "tag": "ROASTED TEA"
+ },
+ "ESFJ": {
+  "short": "一口照燒雞肉，一口酸甜青梅。這杯得和菜一起想。",
+  "why": [
+   "我想起圓桌上那碟漬青梅。有人夾了兩道味道重的菜，就會把它轉到旁邊的人面前。",
+   "替 ESFJ 選這杯，是為了那份留心別人口味的體貼。我從照燒雞肉丸倒推，選米香與鮮味都足的日本酒來接醬油的鹹香。青梅糖漿一次帶來酸和甜，再添蘇打水，把濃厚的口感稍微拉開。",
+   "若你也愛琢磨一桌菜怎麼配，試想一下換成鹽烤雞肉，哪種味道會更突出？"
+  ],
+  "profile": "酸甜青梅配上米香，氣泡底下還有些厚度。",
+  "guide": [
+   "適合配有醬汁的家常菜。杯裡用的是無酒精青梅糖漿，酒的部分來自米香飽滿的日本酒，喝起來和直接兌蘇打的梅酒會有些不同。",
+   "糖漿用了十五毫升，若平常喜歡酸梅多過蜜餞，挑糖漿時可以留意一下酸甜比例。"
+  ],
+  "notes": [
+   "先找那股掀開漬梅罐子時的甜酸香。等鼻子習慣了青梅的氣味，再靠近一些，或許能聞到白飯稍涼後的米香。",
+   "梅子的酸和糖漿的甜很容易認。氣泡散開之後，留意口中有沒有一點像嚼過白飯那樣的飽滿感。",
+   "梅子的酸讓兩頰生津，米香則可能在呼氣時才清楚。配著照燒醬吃，果味有時會顯得比單喝時更酸。"
+  ],
+  "tag": "PLUM"
+ },
+ "ESTJ": {
+  "short": "酸、甜、苦都留一點，最值得留意的是它們各自停了多久。",
+  "why": [
+   "我會先問，吃葡萄柚時，白膜會剝得一乾二淨嗎？若你願意留一點苦，因為少了它就不像葡萄柚了，我很想把這杯端給你。",
+   "替 ESTJ 選酒時，我想到的是對分寸有自己的主意。粉紅葡萄酒挑不甜的，好讓葡萄柚本身的酸苦清楚些。糖漿只補一小匙，蘇打水把果汁調淡，微苦仍有機會留到最後。"
+  ],
+  "profile": "粉紅葡萄柚的酸與微苦，帶清脆氣泡。",
+  "guide": [
+   "這杯適合配煙燻鮭魚或簡單的生菜沙拉。粉紅酒的顏色容易讓人想到甜，這裡卻刻意用不甜的酒，讓葡萄柚的苦韻留得住。",
+   "平常連柑橘白膜的一點苦都很在意，改選柳橙汁調的橙色海岸，味道會更接近甜橙。"
+  ],
+  "notes": [
+   "回想掰開葡萄柚果瓣時，細小汁胞迸開的鮮香。即使和粉紅葡萄酒顏色相近，果汁的柑橘氣息仍很好認。",
+   "先有葡萄酒和果汁的酸，一小匙糖漿把它修得柔和些。氣泡退去後，那點像果瓣白膜的苦會更容易辨認。",
+   "酸讓嘴裡生津，苦則像吃完葡萄柚後舌上留著的味道。等幾秒，看看先淡的是哪一個。"
+  ],
+  "tag": "GRAPEFRUIT"
+ },
+ "ESTP": {
+  "short": "迎面而來的是萊姆和氣泡，淡煙燻得等一會兒。",
+  "why": [
+   "有時我會想，最有趣的反差可以隔得多近？這杯只隔一口。",
+   "萊姆汁和蘇打水一碰到舌尖，酸和氣泡都很直接。接著才輪到輕泥煤威士忌，淡淡的煙燻和剛才的清涼擺在一起，轉折就出來了。蜂蜜水在中間留一點甜，免得酸味太搶。",
+   "我把海風轉角留給 ESTP，尤其是喜歡在事情發生的當下，捕捉那一下變化的人。"
+  ],
+  "profile": "萊姆、蜂蜜與淡煙燻，大量氣泡讓口感偏輕。",
+  "guide": [
+   "想試試泥煤威士忌，又怕一開始就滿口煙燻味，可以配一盤炭烤花枝認識它。這杯只有二十五毫升威士忌，蘇打水將近酒的四倍。",
+   "煙燻再淡也有辨識度。若你喜歡的是純粹的柑橘清香，柚光更合適。"
+  ],
+  "notes": [
+   "先在杯緣聞萊姆。稍微移開，再留意是否有一縷像炭火剛熄時的煙味。這裡的煙燻來自選用的威士忌。",
+   "氣泡和萊姆的酸很快就能感覺到。等舌尖不再那麼刺激，蜂蜜水那一點甜才比較容易嚐清楚。",
+   "嚥下後慢慢呼氣，煙燻香有時到這裡才明顯。若冰塊已融了不少，留下來的也可能只是一點柑橘酸香。"
+  ],
+  "tag": "LIME"
+ },
+ "ESFP": {
+  "short": "一聞是莓果醬，一嚐，檸檬和氣泡卻搶先打了招呼。",
+  "why": [
+   "選了 ESFP，我想邀你猜一件事。聞起來像抹果醬的甜點，喝起來也會那麼甜嗎？",
+   "我喜歡把這種有趣的落差拿來和同桌的人分享。覆盆莓糖漿只用十毫升，就能給人很鮮明的第一印象。底下卻是不甜的粉紅氣泡酒，加一小匙檸檬汁，讓莓果的酸也露出來。最後加少量蘇打水，把甜味調淡，留住舌尖上細碎的跳動。"
+  ],
+  "profile": "覆盆莓甜香鮮明，檸檬帶酸，基酒本身就有氣泡。",
+  "guide": [
+   "想找一杯配鮮莓和布拉塔起司的酒，紅莓唱片的果香很容易接上盤裡的莓果。酒底選不甜的粉紅氣泡酒，甜味主要來自覆盆莓糖漿。",
+   "氣泡酒和蘇打水都先冰好，沿著杯壁慢慢倒，最後輕攪一次就夠了。"
+  ],
+  "notes": [
+   "像剛打開一罐覆盆莓果醬，鼻子往往比舌頭更早猜到甜。杯口氣泡破開時，還能找找檸檬的清香。",
+   "把剛才猜的甜度和這一口比一比。氣泡酒本身有酸度，檸檬又添了一點酸，莓果糖漿喝來可能比聞起來輕。",
+   "舌尖的刺感停了，莓果香或許還在。閉口從鼻子輕輕呼氣，就容易分辨鼻腔裡的果醬香與舌上剩下的甜。"
+  ],
+  "tag": "RASPBERRY"
+ }
+}
+const tabs=Array.from($('stages').children)
+const panels=tabs.map(tab=>$(tab.getAttribute('aria-controls')))
+const motion=matchMedia('(prefers-reduced-motion:no-preference)')
+let activeEffect
+function stopEffect(){
+ if(activeEffect){
+  const target=activeEffect.effect.target
+  activeEffect.cancel()
+  if(target?.tagName==='ellipse')target.remove()
+ }
+ activeEffect=null
+}
+motion.addEventListener('change',stopEffect)
+function glassEffect(i){
+ if(!motion.matches||!i)return
+ const main=$('card').querySelector('.liquid ellipse').getBoundingClientRect()
+ const root=main.top>=0 && main.bottom+65<=innerHeight ? $('card') : $('detailGlass')
+ const surface=root.querySelector('.liquid ellipse')
+ const light=root.querySelector('.reflection')
+ const target=i===1?surface:light
+ const box=target.getBoundingClientRect()
+ if(box.bottom<0||box.top>innerHeight)return
+ if(i===1){
+  const ring=document.createElementNS('http://www.w3.org/2000/svg','ellipse')
+  for(const [attr,value] of Object.entries({cx:240,cy:surface.getAttribute('cy'),rx:70,ry:root===card?8:13,fill:'none',stroke:'#fff9dc','stroke-width':root===card?2:8}))ring.setAttribute(attr,value)
+  ring.style.cssText='transform-box:fill-box;transform-origin:center;pointer-events:none'
+  light.before(ring)
+  activeEffect=ring.animate([{transform:'scale(.35)',opacity:0},{opacity:.9,offset:.26},{transform:'scale(1.1)',opacity:0}],{duration:630,easing:'ease-out'})
+  activeEffect.oncancel=activeEffect.onfinish=()=>ring.remove()
+ }else{
+  activeEffect=light.animate([{opacity:1},{opacity:.24},{opacity:1}],{duration:940,easing:'ease-in-out'})
+ }
+}
+function stage(i,interactive=true){
+ const old=panels.find(panel=>!panel.hidden)
+ if(old===panels[i] && interactive)return
+ stopEffect()
+ if(interactive)glassEffect(i)
+ $('tasting').querySelector('.outgoing')?.remove()
+ if(interactive && old && motion.matches){
+  const ghost=document.createElement('span')
+  ghost.className='outgoing'
+  ghost.textContent=old.textContent
+  ghost.setAttribute('aria-hidden','true')
+  ghost.style.cssText='position:absolute;pointer-events:none;font-size:'+getComputedStyle(old).fontSize+';line-height:1.95;max-width:34em;text-wrap:pretty;top:'+old.offsetTop+'px;left:0;width:100%'
+  old.parentElement.append(ghost)
+  ghost.animate([{opacity:.75},{opacity:0}],90).finished.finally(()=>ghost.remove())
+ }
+ tabs.forEach((tab,j)=>{
+  tab.setAttribute('aria-selected',j===i)
+  tab.tabIndex=j===i?0:-1
+  panels[j].hidden=j!==i
+ })
+}
+tabs.forEach((tab,i)=>{
+ tab.onclick=()=>stage(i)
+ tab.onkeydown=e=>{
+  const next={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key]
+  if(!Number.isInteger(next))return
+  e.preventDefault()
+  stage(next)
+  tabs[next].focus()
+ }
+})
+function show(n,keepStage=false){
+ stopEffect()
  index=n
- const [key,name,caption,base,style,ml,extra,end,food,pair]=recipes[n]
+ const [key,name,base,style,ml,extra,end,food,pair]=recipes[n]
  for(const b of $('grid').children)b.setAttribute('aria-pressed',b.textContent===key)
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===base))
- $('flavor').innerHTML=recipes.map((r,i)=>r[3]===base?`<option value="${i}">${r[1]}　·　${r[6].split('、')[0].replace(/[0-9].*/,'').replace('輕拍的','')}</option>`:'').join('')
+ $('flavor').innerHTML=recipes.map((r,i)=>r[2]===base?`<option value="${i}">${r[1]}　·　${r[5].split('、')[0].replace(/[0-9].*/,'').replace('輕拍的','')}</option>`:'').join('')
  $('flavor').value=String(n)
- const [title,story]=caption.split('｜')
- $('match').innerHTML=`<b>${key}　/　${name}</b><br>${title}。${story}`
+ const copy=writings[key]
+ const heading=(byType?key:bases[base])+'　/　'+name
+ $('match').innerHTML='<b>'+heading+'</b><br>'+(byType?copy.short:copy.profile)
+ $('why').querySelector('summary').textContent=byType?'為什麼是這一杯？':'這杯喝起來如何？'
+ $('reason').replaceChildren(...(byType?copy.why:copy.guide).map(text=>{
+  const p=document.createElement('p')
+  p.textContent=text
+  return p
+ }))
+ $('current').textContent=heading
+ if(!keepStage)stage(0,false)
+ panels.forEach((panel,i)=>panel.textContent=copy.notes[i])
  const method=n===15?'先混合糖漿和檸檬汁，加冰後沿杯壁緩緩倒入氣泡酒與蘇打水，輕攪一次。':`杯中加冰，放入配料並倒入基酒，最後加入${end.split(' ')[0]}，輕攪均勻。`
  $('note').innerHTML=`<div><small>01　/　單杯配方</small><p>${style} ${ml} mL<br>${extra.replace('、','<br>')}<br>${end}</p></div><div><small>02　/　杯中調製</small><p>${method}</p></div><div><small>03　/　搭餐提案</small><p><b>${food}</b><br>${pair}</p></div>`
+ $('card').classList.toggle('same',keepStage)
  const art=illustration(n)
  $('card').innerHTML=art
+ // Keep local paint and clip references separate from the downloadable artwork.
+ const detail=art.replaceAll('id="','id="mini-').replaceAll('url(#','url(#mini-')
+ $('detailGlass').innerHTML=detail
+ $('detailGlass').firstElementChild.setAttribute('viewBox','80 72 320 320')
  $('download').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)
- $('download').download='Kuri-'+key+'-'+name+'.svg'
+ $('download').download='Kuri-'+(byType?key:copy.tag)+'-'+name+'.svg'
  collection()
 }
 $('draw').onclick=()=>show((index+1+Math.floor(Math.random()*15))%16)
@@ -247,7 +689,8 @@ const previews=[...document.querySelectorAll('figcaption button')]
 previews.forEach((btn,i)=>btn.onclick=()=>{
  previews.forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);$('screen').children[j].hidden=i!==j})
 })
-mode(true)
+$('mbti').setAttribute('aria-pressed',true)
+$('manual').setAttribute('aria-pressed',false)
 $('theme').onclick=function(){this.textContent=document.body.classList.toggle('dark')?'☀ 淺色':'☾ 深色'}
 const card=$('card')
 const tilt=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
